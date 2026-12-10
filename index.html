@@ -45,7 +45,9 @@
   <meta name="apple-mobile-web-app-title" content="Car Games">
   <meta name="theme-color" content="#4FC3F7">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <title>Car Games</title>
   <style>
     :root {
@@ -1968,6 +1970,64 @@
     @media (orientation: landscape) and (min-height: 521px) {
       .start-actions.four.six.seven { width: min(1260px, 97vw); flex: 0 0 auto; }
     }
+    /* v63: the bundled car artwork sits with the title. Sizes stay inside the first screen so every mode button is on screen. */
+    .splash-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(4px, 1vh, 12px);
+      width: min(920px, 100%);
+      flex: 0 0 auto;
+    }
+    .start-hero {
+      width: auto;
+      height: clamp(96px, 16vh, 200px);
+      max-width: min(42vw, 260px);
+      object-fit: contain;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 8px 14px rgba(20, 40, 80, 0.18));
+    }
+    /* v63: Start screen picture picker. Thumbnails only; the chosen picture uses the same hero box. */
+    .start-pic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin: 12px 0; }
+    .start-pic-tile { appearance: none; font-family: inherit; border: 3px solid #C5CAE9; background: #fff; border-radius: 16px; padding: 6px 6px 8px; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #1A237E; }
+    .start-pic-tile[aria-pressed="true"] { border-color: #F9A825; box-shadow: 0 0 0 3px rgba(249, 168, 37, 0.45); }
+    .start-pic-tile:focus { outline: 4px solid var(--focus); outline-offset: 2px; }
+    .start-pic-tile img, .start-pic-tile svg { width: 100%; height: 64px; object-fit: contain; display: block; }
+    .start-pic-name { font-size: 12px; font-weight: 800; line-height: 1.1; text-align: center; }
+    label.btn-mini { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; min-height: 44px; }
+    .start-pic-status { margin: 8px 0 0; font-weight: 800; color: #C62828; }
+    .start-pic-status[hidden] { display: none; }
+    #start-screen .splash { max-height: 100%; min-height: 0; }
+    @media (max-width: 600px) and (orientation: portrait) {
+      #start-screen .splash { gap: 6px; }
+      #start-screen .splash-head { gap: 4px; }
+      #start-screen .start-hero { height: clamp(104px, 14vh, 128px); max-width: 44vw; }
+      #start-screen .hero-cars { height: clamp(44px, 7.5vh, 68px); }
+      #start-screen .banner { padding: 7px 16px 8px; }
+      #start-screen h1 { font-size: clamp(26px, 7.2vw, 34px); }
+      #start-screen .tag { margin-top: 2px; font-size: 15px; }
+      #start-screen .for-theo { font-size: 12px; }
+    }
+    @media (min-width: 601px) and (orientation: portrait) {
+      #start-screen .splash { gap: 12px; }
+      #start-screen .start-hero { height: clamp(112px, 12vh, 148px); max-width: min(28vw, 200px); }
+      #start-screen .hero-cars { height: clamp(64px, 7vh, 84px); }
+      #start-screen .banner { padding: 8px 22px 10px; }
+      #start-screen h1 { font-size: clamp(32px, 5vw, 52px); }
+      #start-screen .start-actions.four.six.seven .gc-art { aspect-ratio: 4 / 2.7; }
+    }
+    @media (orientation: landscape) and (min-height: 521px) {
+      #start-screen .splash-head { flex-direction: row; justify-content: center; align-items: center; gap: clamp(12px, 2vw, 28px); }
+      #start-screen .start-hero { height: clamp(112px, 24vh, 210px); max-width: min(26vw, 240px); }
+      #start-screen .hero-cars { height: clamp(48px, 10vh, 92px); }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      #start-screen .splash { gap: 4px; }
+      #start-screen .splash-head { flex-direction: row; gap: 8px; }
+      #start-screen .start-hero { height: 18vh; max-width: 22vw; }
+      #start-screen .banner { padding: 4px 12px 5px; }
+      #start-screen h1 { font-size: clamp(22px, 5vh, 32px); }
+    }
     /* ---- v53: Letters game (same screen as Numbers: one letter shadow, a few big tiles, no cars) ---- */
     .shadow-screen.is-letters .nm-stage { justify-content: center; }
     /* ---- v48: Numbers game (Shadow play with number shadows and 0-9 tiles) ---- */
@@ -2304,10 +2364,15 @@
 
     <section id="start-screen" class="screen" aria-label="Start">
       <div class="splash">
-        <div class="banner">
-          <h1 id="start-title">Car Games</h1>
-          <p class="tag">Pick a game!</p>
-          <p class="for-theo" id="start-for">For Theo</p>
+        <div class="splash-head">
+          <div id="start-hero-hold">
+            <img class="start-hero" src="images/car-front.webp" width="512" height="512" alt="A smiling red car" draggable="false" data-start-kind="default">
+          </div>
+          <div class="banner">
+            <h1 id="start-title">Car Games</h1>
+            <p class="tag">Pick a game!</p>
+            <p class="for-theo" id="start-for">For Theo</p>
+          </div>
         </div>
         <div class="hero-cars" id="hero-cars"></div>
         <div class="start-actions four six seven" id="start-actions">
@@ -2575,6 +2640,7 @@
         <h2>Parent Settings <span class="parent-unlocked" id="parent-unlocked" hidden><span title="Unlocked">🔓 Unlocked</span> <button type="button" class="btn-mini" id="parent-lock-btn">Lock</button></span></h2>
         <div class="settings-tabs" role="tablist" aria-label="Settings sections">
           <button type="button" role="tab" id="tab-cars" aria-controls="pane-cars" aria-selected="true">Cars</button>
+          <button type="button" role="tab" id="tab-start" aria-controls="pane-start" aria-selected="false">Start</button>
           <button type="button" role="tab" id="tab-difficulty" aria-controls="pane-difficulty" aria-selected="false">Match</button>
           <button type="button" role="tab" id="tab-names" aria-controls="pane-names" aria-selected="false">Names</button>
           <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="false">Build</button>
@@ -2617,6 +2683,18 @@
           <div id="settings-list"></div>
           <button type="button" class="btn btn-add" id="add-card-btn">Add a card</button>
         </div>
+        </div>
+        <div id="pane-start" class="settings-pane" role="tabpanel" aria-labelledby="tab-start" hidden>
+          <h3>Start screen picture</h3>
+          <p class="settings-lead">The big picture on the first screen.</p>
+          <div class="start-pic-grid" id="start-pic-grid"></div>
+          <div class="settings-btns">
+            <label class="btn-mini primary" for="start-pic-file">Choose a photo…</label>
+            <input id="start-pic-file" class="sr-file" type="file" accept="image/*">
+            <button type="button" class="btn-mini" id="start-pic-reset">Reset to default</button>
+          </div>
+          <p class="start-pic-status" id="start-pic-status" hidden></p>
+          <p class="device-only-note">This picture stays on this device only. It is not uploaded or synced. The home-screen icon stays the red car, because iPhone and iPad cannot change an app icon after it is added to the Home Screen.</p>
         </div>
         <div id="pane-difficulty" class="settings-pane" role="tabpanel" aria-labelledby="tab-difficulty" hidden>
           <p class="settings-lead">How Match Game works on this device. Pick a starting age, or make your own.</p>
@@ -3256,7 +3334,8 @@
     var BLOB_FETCH_MS = 20000;
     var bootStartedAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     var keyChangeOpen = false;
-    var APP_VERSION = "62";
+    // v63: home-screen icons and the start-screen car. Letter clips stay on the v62 set.
+    var APP_VERSION = "63";
     var MATCH_PAIR_CAP = 6;
     var NAME_ROUNDS = 6;
     var THUMB_MAX = 256;
@@ -5102,6 +5181,7 @@
     function showSettingsTab(name) {
       var tabs = [
         { tab: "tab-cars", pane: "pane-cars" },
+        { tab: "tab-start", pane: "pane-start" },
         { tab: "tab-difficulty", pane: "pane-difficulty" },
         { tab: "tab-names", pane: "pane-names" },
         { tab: "tab-build", pane: "pane-build" },
@@ -5127,10 +5207,11 @@
       if (name === "numbers") updateNumberSettingsUi();
       if (name === "letters") updateLetterSettingsUi();
       if (name === "names") renderNameLookGroups();
+      if (name === "start") renderStartPicTiles();
     }
 
     function bindSettingsTabs() {
-      ["cars", "difficulty", "names", "build", "shadow", "shapes", "numbers", "letters", "photos", "players", "family"].forEach(function (name) {
+      ["cars", "start", "difficulty", "names", "build", "shadow", "shapes", "numbers", "letters", "photos", "players", "family"].forEach(function (name) {
         var tb = document.getElementById("tab-" + name);
         if (tb) tb.addEventListener("click", function () { showSettingsTab(name); });
       });
@@ -12709,6 +12790,318 @@
       person.photos.forEach(function (f) { tile(f, false); });
     }
 
+    // v63: start-screen picture. The choice and any photo stay on this device (not the sync database).
+    var START_HERO_SRC = "images/car-front.webp";
+    var START_PIC_KEY = "theo-car-match-start-hero";
+    var START_PIC_FALLBACK_KEY = "theo-car-match-start-photo";
+    var START_PIC_DB = "theo-car-match-start-picture";
+    var startPic = { kind: "default" };
+    var startPicUrl = "";
+    var startHeroSvgUrl = "";
+    var startPicPainted = "";
+    var startPicDbPromise = null;
+
+    function readStartPic() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(START_PIC_KEY) || "");
+        if (raw && raw.kind === "car" && raw.id) return { kind: "car", id: String(raw.id) };
+        if (raw && raw.kind === "photo") return { kind: "photo" };
+      } catch (e) {}
+      return { kind: "default" };
+    }
+
+    function writeStartPic(choice) {
+      startPic = choice && choice.kind ? choice : { kind: "default" };
+      startPicPainted = "";
+      try { localStorage.setItem(START_PIC_KEY, JSON.stringify(startPic)); } catch (e) {}
+    }
+
+    function openStartPicDb() {
+      if (startPicDbPromise) return startPicDbPromise;
+      startPicDbPromise = new Promise(function (resolve, reject) {
+        try {
+          var req = indexedDB.open(START_PIC_DB, 1);
+          req.onupgradeneeded = function () {
+            if (!req.result.objectStoreNames.contains("pic")) req.result.createObjectStore("pic");
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { startPicDbPromise = null; reject(req.error); };
+        } catch (err) {
+          startPicDbPromise = null;
+          reject(err);
+        }
+      });
+      return startPicDbPromise;
+    }
+
+    function startPicDbGet() {
+      return openStartPicDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var req = db.transaction("pic", "readonly").objectStore("pic").get("photo");
+          req.onsuccess = function () { resolve(req.result || null); };
+          req.onerror = function () { reject(req.error); };
+        });
+      });
+    }
+
+    function startPicDbPut(blob) {
+      return openStartPicDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction("pic", "readwrite");
+          tx.objectStore("pic").put(blob, "photo");
+          tx.oncomplete = function () { resolve(blob); };
+          tx.onerror = function () { reject(tx.error); };
+        });
+      });
+    }
+
+    function startPicDbDel() {
+      return openStartPicDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction("pic", "readwrite");
+          tx.objectStore("pic").delete("photo");
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { reject(tx.error); };
+        });
+      }).catch(function () {});
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () { resolve(String(reader.result || "")); };
+        reader.onerror = function () { reject(reader.error); };
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function storeStartPhoto(blob) {
+      try { localStorage.removeItem(START_PIC_FALLBACK_KEY); } catch (e) {}
+      return startPicDbPut(blob).catch(function () {
+        if (!blob || blob.size > 200000) throw new Error("picture too large");
+        return blobToDataUrl(blob).then(function (url) {
+          localStorage.setItem(START_PIC_FALLBACK_KEY, url);
+        });
+      });
+    }
+
+    function clearStartPhoto() {
+      if (startPicUrl.indexOf("blob:") === 0) { try { URL.revokeObjectURL(startPicUrl); } catch (e) {} }
+      startPicUrl = "";
+      try { localStorage.removeItem(START_PIC_FALLBACK_KEY); } catch (e) {}
+      return startPicDbDel();
+    }
+
+    function fallbackPhotoUrl() {
+      try {
+        var data = localStorage.getItem(START_PIC_FALLBACK_KEY) || "";
+        if (data.indexOf("data:image/") === 0) return data;
+      } catch (e) {}
+      return "";
+    }
+
+    function useStartPhotoBlob(blob) {
+      if (startPicUrl.indexOf("blob:") === 0) { try { URL.revokeObjectURL(startPicUrl); } catch (e) {} }
+      startPicUrl = URL.createObjectURL(blob);
+      startPicPainted = "";
+    }
+
+    function loadStartPhoto() {
+      return startPicDbGet().then(function (blob) {
+        if (blob) { useStartPhotoBlob(blob); return; }
+        var data = fallbackPhotoUrl();
+        if (data) { startPicUrl = data; startPicPainted = ""; return; }
+        writeStartPic({ kind: "default" });
+      }).catch(function () {
+        var data = fallbackPhotoUrl();
+        if (data) { startPicUrl = data; startPicPainted = ""; }
+      });
+    }
+
+    function coverSquareBlob(file, size) {
+      size = size || 512;
+      return loadImageSource(file).then(function (img) {
+        var w = img.width || img.naturalWidth || size;
+        var h = img.height || img.naturalHeight || size;
+        var canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext("2d");
+        var scale = Math.max(size / w, size / h);
+        var dw = w * scale;
+        var dh = h * scale;
+        ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+        if (img.close) { try { img.close(); } catch (e) {} }
+        return new Promise(function (resolve, reject) {
+          canvas.toBlob(function (blob) {
+            if (!blob) reject(new Error("Could not save the picture"));
+            else resolve(blob);
+          }, "image/jpeg", 0.85);
+        });
+      });
+    }
+
+    function setStartPicStatus(msg) {
+      var el = document.getElementById("start-pic-status");
+      if (!el) return;
+      el.hidden = !msg;
+      el.textContent = msg || "";
+    }
+
+    function paintStartHero() {
+      if (!startPic || !startPic.kind) startPic = readStartPic();
+      var hold = document.getElementById("start-hero-hold");
+      if (!hold) return;
+      if (startPic.kind === "photo" && !startPicUrl) return;
+      var src = START_HERO_SRC;
+      var alt = "A smiling red car";
+      var objectUrl = "";
+      var kind = startPic.kind;
+      var car = null;
+      var photoSrc = "";
+      if (kind === "car") {
+        car = carById(startPic.id) || builtinCar(startPic.id);
+        if (!car) kind = "default";
+      }
+      if (kind === "car" && car) {
+        var entry = customMedia[car.id] || {};
+        alt = displayName(car) || car.name || "Car";
+        photoSrc = entry.imageUrl || entry.thumbUrl || "";
+        if (photoSrc) src = photoSrc;
+      } else if (kind === "photo" && startPicUrl) {
+        src = startPicUrl;
+        alt = "Your picture";
+      } else kind = "default";
+      var key = kind + ":" + (car ? car.id : "") + ":" + (photoSrc || (kind === "photo" ? startPicUrl : ""));
+      if (key === startPicPainted && hold.querySelector("img.start-hero")) return;
+      if (kind === "car" && car && !photoSrc) {
+        objectUrl = URL.createObjectURL(new Blob([defaultArt(car)], { type: "image/svg+xml;charset=utf-8" }));
+        src = objectUrl;
+      }
+      startPicPainted = key;
+      var img = hold.querySelector("img.start-hero");
+      if (!img) {
+        hold.innerHTML = "";
+        img = document.createElement("img");
+        img.className = "start-hero";
+        img.draggable = false;
+        hold.appendChild(img);
+      }
+      img.alt = alt;
+      img.setAttribute("data-start-kind", kind);
+      if (img.getAttribute("src") !== src) img.src = src;
+      if (startHeroSvgUrl && startHeroSvgUrl !== objectUrl) { try { URL.revokeObjectURL(startHeroSvgUrl); } catch (e) {} }
+      startHeroSvgUrl = objectUrl;
+    }
+
+    function renderStartPicTiles() {
+      var grid = document.getElementById("start-pic-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      function tile(label, pressed, onPress, fill) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "start-pic-tile";
+        btn.setAttribute("aria-pressed", pressed ? "true" : "false");
+        btn.setAttribute("aria-label", label);
+        var art = document.createElement("span");
+        fill(art);
+        var name = document.createElement("span");
+        name.className = "start-pic-name";
+        name.textContent = label;
+        btn.appendChild(art);
+        btn.appendChild(name);
+        btn.addEventListener("click", onPress);
+        grid.appendChild(btn);
+      }
+      tile("The new car", startPic.kind === "default", function () {
+        writeStartPic({ kind: "default" });
+        setStartPicStatus("");
+        paintStartHero();
+        renderStartPicTiles();
+      }, function (art) {
+        var img = document.createElement("img");
+        img.src = START_HERO_SRC;
+        img.alt = "";
+        art.appendChild(img);
+      });
+      allCars().forEach(function (car) {
+        var label = displayName(car) || car.name || "Car";
+        tile(label, startPic.kind === "car" && startPic.id === car.id, function () {
+          writeStartPic({ kind: "car", id: car.id });
+          setStartPicStatus("");
+          paintStartHero();
+          renderStartPicTiles();
+        }, function (art) { fillArt(art, car); });
+      });
+      if (startPic.kind === "photo" && startPicUrl) {
+        tile("Your photo", true, function () {}, function (art) {
+          var img = document.createElement("img");
+          img.src = startPicUrl;
+          img.alt = "";
+          art.appendChild(img);
+        });
+      }
+    }
+
+    function chooseStartCar(id) {
+      var car = carById(id) || builtinCar(id);
+      if (!car) return false;
+      writeStartPic({ kind: "car", id: car.id });
+      setStartPicStatus("");
+      paintStartHero();
+      renderStartPicTiles();
+      return true;
+    }
+
+    function chooseStartPhoto(file) {
+      if (!file) return Promise.resolve(false);
+      if (file.type && file.type.indexOf("image/") !== 0) {
+        setStartPicStatus("Please choose a picture.");
+        return Promise.resolve(false);
+      }
+      setStartPicStatus("");
+      return coverSquareBlob(file, 512).then(function (blob) {
+        return storeStartPhoto(blob).then(function () {
+          useStartPhotoBlob(blob);
+          writeStartPic({ kind: "photo" });
+          paintStartHero();
+          renderStartPicTiles();
+          return true;
+        });
+      }).catch(function () {
+        setStartPicStatus("That picture could not be used.");
+        return false;
+      });
+    }
+
+    function resetStartPicture() {
+      return clearStartPhoto().then(function () {
+        writeStartPic({ kind: "default" });
+        setStartPicStatus("");
+        paintStartHero();
+        renderStartPicTiles();
+      });
+    }
+
+    function bootStartPicture() {
+      startPic = readStartPic();
+      if (startPic.kind !== "photo") return;
+      loadStartPhoto().then(function () { paintStartHero(); renderStartPicTiles(); });
+    }
+
+    (function bindStartPicture() {
+      var input = document.getElementById("start-pic-file");
+      if (input) input.addEventListener("change", function () {
+        var file = input.files && input.files[0];
+        input.value = "";
+        chooseStartPhoto(file);
+      });
+      var reset = document.getElementById("start-pic-reset");
+      if (reset) reset.addEventListener("click", function () { resetStartPicture(); });
+      bootStartPicture();
+    })();
+
     // Art inside the MATCH / NAME cards: the same car twice (a pair) and a car asking "?".
     function paintStartArt() {
       var all = allCars();
@@ -12720,6 +13113,7 @@
     }
     function paintHero() {
       paintStartArt();
+      paintStartHero();
       var hold = document.getElementById("hero-cars");
       if (!hold) return;
       hold.innerHTML = "";
@@ -14449,6 +14843,10 @@
       version: APP_VERSION,
       findHeroCar: findHeroCar,
       paintHero: paintHero,
+      startPicture: function () { return { kind: startPic.kind, id: startPic.id || "" }; },
+      setStartPictureCar: chooseStartCar,
+      setStartPicturePhoto: chooseStartPhoto,
+      resetStartPicture: resetStartPicture,
       heroSlots: HERO_SLOTS,
       addCustomCard: addCustomCard,
       deleteCustomCard: deleteCustomCard,
