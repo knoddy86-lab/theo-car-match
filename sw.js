@@ -1,13 +1,18 @@
 /* Theo's Car Match service worker — cache-first so the game opens offline
    even when the home computer is unreachable (mobile data). Never caches /api. */
-var CACHE = "theo-car-match-v62";
+var CACHE = "theo-car-match-v63";
+// v63: car artwork for the home-screen icons, the favicon and the start-screen hero.
 var CORE = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
+  "./icons/favicon-32.png",
+  "./icons/favicon-16.png",
+  "./images/car-front.webp",
   "./vendor/qrcode.js"
 ];
 var OPTIONAL = [
