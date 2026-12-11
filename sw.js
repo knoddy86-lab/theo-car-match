@@ -1,7 +1,8 @@
 /* Theo's Car Match service worker — cache-first so the game opens offline
    even when the home computer is unreachable (mobile data). Never caches /api. */
-var CACHE = "theo-car-match-v63";
-// v63: car artwork for the home-screen icons, the favicon and the start-screen hero.
+var CACHE = "theo-car-match-v64";
+// v64: the page and manifest are network-first. A slow phone still gets the cached page quickly,
+// and the network copy is stored for the next launch. sw.js and version.json are not cached here.
 var CORE = [
   "./",
   "./index.html",
@@ -171,6 +172,11 @@ function isApiOrSetup(url) {
   return false;
 }
 
+function isManifest(url) {
+  var path = url.pathname || "";
+  return path === "/manifest.json" || path.slice(-14) === "/manifest.json";
+}
+
 function isNavigation(req, url) {
   if (req.mode === "navigate") return true;
   if (req.destination === "document") return true;
@@ -232,6 +238,40 @@ function putInCache(req, res) {
   caches.open(CACHE).then(function (cache) { cache.put(req, copy); }).catch(function () {});
 }
 
+// Network-first for the shell. The page is answered from cache if the network is slow, but the
+// fetch is not cancelled, so the fresh copy is waiting the next time the home screen opens.
+function networkFirstShell(req, navigation) {
+  var net = fetch(req, { cache: "no-store", credentials: "same-origin" });
+  var timed = new Promise(function (resolve) {
+    setTimeout(function () { resolve("timeout"); }, 2500);
+  });
+  return Promise.race([
+    net.then(function (res) { return res; }, function () { return null; }),
+    timed
+  ]).then(function (quick) {
+    if (quick && quick !== "timeout" && quick.ok) {
+      putInCache(req, quick);
+      if (navigation) putInCache("./index.html", quick);
+      return quick;
+    }
+    net.then(function (res) {
+      if (res && res.ok) {
+        putInCache(req, res);
+        if (navigation) putInCache("./index.html", res);
+      }
+    }, function () {});
+    var fallback = navigation ? matchShell() : caches.match(req, { ignoreSearch: true });
+    return fallback.then(function (hit) {
+      if (hit) return hit;
+      return net.then(function (res) {
+        return res || new Response("Theo's Car Match is offline just now.", { status: 503, statusText: "Offline", headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }, function () {
+        return new Response("Theo's Car Match is offline just now.", { status: 503, statusText: "Offline", headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      });
+    });
+  });
+}
+
 self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
@@ -240,21 +280,8 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
   if (isApiOrSetup(url)) return;
 
-  if (isNavigation(req, url)) {
-    event.respondWith(
-      fetchWithTimeout(req, 3000).then(function (res) {
-        if (res && res.ok) {
-          putInCache(req, res);
-          putInCache("./index.html", res);
-          return res;
-        }
-        return matchShell().then(function (hit) { return hit || res; });
-      }).catch(function () {
-        return matchShell().then(function (hit) {
-          return hit || new Response("Theo's Car Match is offline just now.", { status: 503, statusText: "Offline", headers: { "Content-Type": "text/plain; charset=utf-8" } });
-        });
-      })
-    );
+  if (isNavigation(req, url) || isManifest(url)) {
+    event.respondWith(networkFirstShell(req, isNavigation(req, url)));
     return;
   }
 
