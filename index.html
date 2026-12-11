@@ -1676,6 +1676,81 @@
     @media (min-width: 601px) { #pane-build .diff-row { flex-wrap: nowrap; } #pane-build .diff-row label { flex: 1 1 auto; } #pane-build .diff-row select { flex: 0 0 auto; min-width: 220px; } }
     .settings-pane { min-width: 0; }
     .settings-pane[hidden] { display: none !important; }
+    /* v64: collapsible settings. One row per group when closed, with the current values on the second line. */
+    .settings-folds { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+    .settings-fold, .settings-sub { min-width: 0; }
+    .settings-fold {
+      border: 3px solid #C5CAE9;
+      border-radius: 18px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .settings-fold[hidden], .settings-sub[hidden] { display: none !important; }
+    .settings-fold-btn {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+      margin: 0;
+      padding: 10px 14px;
+      border: 0;
+      background: #EEF1FF;
+      color: #1A237E;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .settings-sub > .settings-fold-btn { min-height: 56px; background: #fff; }
+    .settings-fold-btn:focus { outline: 4px solid var(--focus); outline-offset: -4px; }
+    .settings-fold-btn:active { filter: brightness(0.97); }
+    .settings-fold-chevron {
+      width: 10px;
+      height: 10px;
+      margin-left: 4px;
+      border-right: 3px solid #1A237E;
+      border-bottom: 3px solid #1A237E;
+      transform: rotate(-45deg);
+      flex: 0 0 auto;
+      transition: transform 0.18s ease-out;
+    }
+    .settings-fold.is-open > .settings-fold-btn .settings-fold-chevron,
+    .settings-sub.is-open > .settings-fold-btn .settings-fold-chevron { transform: rotate(45deg); }
+    .settings-fold-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .settings-fold-title { font-weight: 800; font-size: 17px; line-height: 1.2; color: #1A237E; }
+    .settings-fold-sum {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #3949AB;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .settings-fold.is-open > .settings-fold-btn .settings-fold-sum,
+    .settings-sub.is-open > .settings-fold-btn .settings-fold-sum { display: none; }
+    .settings-fold.is-open > .settings-fold-btn { background: #3949AB; }
+    .settings-fold.is-open > .settings-fold-btn .settings-fold-title { color: #fff; }
+    .settings-fold.is-open > .settings-fold-btn .settings-fold-chevron { border-color: #fff; }
+    .settings-sub { border-top: 2px solid #E8EAF6; }
+    .settings-sub.is-open > .settings-fold-btn { background: #FFF8E1; }
+    .settings-fold-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.18s ease-out;
+    }
+    .settings-fold.is-open > .settings-fold-body,
+    .settings-sub.is-open > .settings-fold-body { grid-template-rows: 1fr; }
+    .settings-fold-clip { overflow: hidden; min-height: 0; }
+    .settings-fold .settings-pane,
+    .settings-sub .settings-pane { padding: 4px 12px 14px; }
+    @media (prefers-reduced-motion: reduce) {
+      .settings-fold-body, .settings-fold-chevron { transition: none; }
+    }
+    .update-banner .btn-mini { min-height: 44px; padding: 0.45em 0.9em; font-size: 15px; }
     .diff-presets {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2607,9 +2682,9 @@
     </div>
 
     <div id="update-banner" class="update-banner" hidden role="status">
-      <p>New version available — Update</p>
+      <p>Update ready</p>
       <div class="update-banner-actions">
-        <button type="button" class="btn-mini primary" id="update-now-btn">Update</button>
+        <button type="button" class="btn-mini primary" id="update-now-btn">Update ready</button>
         <button type="button" class="btn-mini" id="update-later-btn">Later</button>
       </div>
     </div>
@@ -2638,65 +2713,8 @@
 <section id="settings-screen" class="screen" hidden aria-label="Parent Settings">
       <div class="settings-panel">
         <h2>Parent Settings <span class="parent-unlocked" id="parent-unlocked" hidden><span title="Unlocked">🔓 Unlocked</span> <button type="button" class="btn-mini" id="parent-lock-btn">Lock</button></span></h2>
-        <div class="settings-tabs" role="tablist" aria-label="Settings sections">
-          <button type="button" role="tab" id="tab-cars" aria-controls="pane-cars" aria-selected="true">Cars</button>
-          <button type="button" role="tab" id="tab-start" aria-controls="pane-start" aria-selected="false">Start</button>
-          <button type="button" role="tab" id="tab-difficulty" aria-controls="pane-difficulty" aria-selected="false">Match</button>
-          <button type="button" role="tab" id="tab-names" aria-controls="pane-names" aria-selected="false">Names</button>
-          <button type="button" role="tab" id="tab-build" aria-controls="pane-build" aria-selected="false">Build</button>
-          <button type="button" role="tab" id="tab-shadow" aria-controls="pane-shadow" aria-selected="false">Shadow</button>
-          <button type="button" role="tab" id="tab-shapes" aria-controls="pane-shapes" aria-selected="false">Shapes</button>
-          <button type="button" role="tab" id="tab-numbers" aria-controls="pane-numbers" aria-selected="false">Numbers</button>
-          <button type="button" role="tab" id="tab-letters" aria-controls="pane-letters" aria-selected="false">Letters</button>
-          <button type="button" role="tab" id="tab-photos" aria-controls="pane-photos" aria-selected="false" hidden>Photos<span class="count-badge" id="tab-photos-badge" hidden>0</span></button>
-          <button type="button" role="tab" id="tab-players" aria-controls="pane-players" aria-selected="false">Players</button>
-          <button type="button" role="tab" id="tab-family" aria-controls="pane-family" aria-selected="false">Connection</button>
-        </div>
-        <div id="pane-cars" class="settings-pane" role="tabpanel" aria-labelledby="tab-cars">
-        <p class="settings-lead">Add your own names, pictures and sounds for each car, or add a new card. If a name is said wrong, type how it should sound under Say it like.</p>
-        <div class="diff-custom voice-styles" id="voice-styles">
-          <h3>Voices</h3>
-          <p class="device-only-note">This device only — not synced. Classic is the original voice (car-name clips and this device's voice). Alba is the natural recorded voice.</p>
-            <div class="diff-row">
-              <label for="voice-style-name-cars">Name game voice</label>
-              <select id="voice-style-name-cars" class="voice-style-select" data-part="name" aria-label="Name game voice"><option value="classic">Classic</option><option value="alba">Alba</option></select>
-            </div>
-            <div class="diff-row">
-              <label for="voice-style-match-cars">Match voice</label>
-              <select id="voice-style-match-cars" class="voice-style-select" data-part="match" aria-label="Match voice"><option value="alba">Alba</option><option value="classic">Classic</option></select>
-            </div>
-            <div class="diff-row">
-              <label for="voice-style-build-cars">Build voice</label>
-              <select id="voice-style-build-cars" class="voice-style-select" data-part="build" aria-label="Build voice"><option value="alba">Alba</option><option value="classic">Classic</option></select>
-            </div>
-        </div>
-        <div class="voice-picker">
-          <label for="voice-select">Device voice</label>
-          <div class="voice-row">
-            <select id="voice-select" aria-label="Device voice"></select>
-            <button type="button" class="btn-mini primary" id="voice-test-btn">Test</button>
-          </div>
-          <p class="voice-help">Used by the Classic voice, and by Alba for a name that has no recording yet. Test plays this voice. For a nicer device voice on iPhone: Settings &gt; Accessibility &gt; Spoken Content &gt; Voices &gt; English, and download an Enhanced or Premium voice.</p>
-        </div>
-        <div class="settings-cards">
-          <h3 class="friends-title">Cards</h3>
-          <div id="settings-list"></div>
-          <button type="button" class="btn btn-add" id="add-card-btn">Add a card</button>
-        </div>
-        </div>
-        <div id="pane-start" class="settings-pane" role="tabpanel" aria-labelledby="tab-start" hidden>
-          <h3>Start screen picture</h3>
-          <p class="settings-lead">The big picture on the first screen.</p>
-          <div class="start-pic-grid" id="start-pic-grid"></div>
-          <div class="settings-btns">
-            <label class="btn-mini primary" for="start-pic-file">Choose a photo…</label>
-            <input id="start-pic-file" class="sr-file" type="file" accept="image/*">
-            <button type="button" class="btn-mini" id="start-pic-reset">Reset to default</button>
-          </div>
-          <p class="start-pic-status" id="start-pic-status" hidden></p>
-          <p class="device-only-note">This picture stays on this device only. It is not uploaded or synced. The home-screen icon stays the red car, because iPhone and iPad cannot change an app icon after it is added to the Home Screen.</p>
-        </div>
-        <div id="pane-difficulty" class="settings-pane" role="tabpanel" aria-labelledby="tab-difficulty" hidden>
+        <div class="settings-folds" id="settings-folds">
+<section class="settings-fold" id="fold-games" data-fold="games"><button type="button" class="settings-fold-btn" id="fold-games-btn" aria-expanded="false" aria-controls="fold-games-body"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Game &amp; difficulty</span><span class="settings-fold-sum" id="sum-games"></span></span></button><div class="settings-fold-body" id="fold-games-body"><div class="settings-fold-clip"><div class="settings-sub" id="sub-difficulty" data-fold="difficulty"><button type="button" class="settings-fold-btn" id="tab-difficulty" aria-expanded="false" aria-controls="pane-difficulty"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Match</span><span class="settings-fold-sum" id="sum-difficulty"></span></span></button><div class="settings-fold-body" id="sub-difficulty-body"><div class="settings-fold-clip"><div id="pane-difficulty" class="settings-pane" role="region" aria-labelledby="tab-difficulty" hidden>
           <p class="settings-lead">How Match Game works on this device. Pick a starting age, or make your own.</p>
           <p class="device-only-note">This device only — not synced.</p>
           <div class="diff-custom voice-styles">
@@ -2783,8 +2801,7 @@
               <input id="diff-hooray" type="checkbox" checked>
             </div>
           </div>
-        </div>
-        <div id="pane-names" class="settings-pane" role="tabpanel" aria-labelledby="tab-names" hidden>
+        </div></div></div></div><div class="settings-sub" id="sub-names" data-fold="names"><button type="button" class="settings-fold-btn" id="tab-names" aria-expanded="false" aria-controls="pane-names"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Names</span><span class="settings-fold-sum" id="sum-names"></span></span></button><div class="settings-fold-body" id="sub-names-body"><div class="settings-fold-clip"><div id="pane-names" class="settings-pane" role="region" aria-labelledby="tab-names" hidden>
           <p class="settings-lead">How Name Game works on this device.</p>
           <p class="device-only-note">This device only — not synced.</p>
           <div class="diff-custom" id="name-options">
@@ -2857,8 +2874,7 @@
               <select id="voice-style-name-names" class="voice-style-select" data-part="name" aria-label="Name game voice"><option value="classic">Classic</option><option value="alba">Alba</option></select>
             </div>
           </div>
-        </div>
-        <div id="pane-build" class="settings-pane" role="tabpanel" aria-labelledby="tab-build" hidden>
+        </div></div></div></div><div class="settings-sub" id="sub-build" data-fold="build"><button type="button" class="settings-fold-btn" id="tab-build" aria-expanded="false" aria-controls="pane-build"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Build</span><span class="settings-fold-sum" id="sum-build"></span></span></button><div class="settings-fold-body" id="sub-build-body"><div class="settings-fold-clip"><div id="pane-build" class="settings-pane" role="region" aria-labelledby="tab-build" hidden>
           <p class="settings-lead">How Build a car works on this device. Each player has their own Build settings and garage.</p>
           <p class="device-only-note">This device only — not synced.</p>
           <div class="diff-custom" id="build-options">
@@ -2906,8 +2922,7 @@
             </div>
             <p class="garage-done" id="garage-clear-done" aria-live="polite" hidden></p>
           </div>
-        </div>
-        <div id="pane-shadow" class="settings-pane" role="tabpanel" aria-labelledby="tab-shadow" hidden>
+        </div></div></div></div><div class="settings-sub" id="sub-shadow" data-fold="shadow"><button type="button" class="settings-fold-btn" id="tab-shadow" aria-expanded="false" aria-controls="pane-shadow"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Shadow</span><span class="settings-fold-sum" id="sum-shadow"></span></span></button><div class="settings-fold-body" id="sub-shadow-body"><div class="settings-fold-clip"><div id="pane-shadow" class="settings-pane" role="region" aria-labelledby="tab-shadow" hidden>
           <p class="settings-lead">Shadow game: drag each car onto its dark shadow. Uses the Match cars (photo cards become shadows on this device) and the current player's Build garage. No family photos.</p>
           <p class="device-only-note">This device only — not synced.</p>
           <div class="diff-custom" id="shadow-options">
@@ -2956,8 +2971,7 @@
               <select id="voice-style-shadow" class="voice-style-select" data-part="shadow" aria-label="Shadow voice"><option value="alba">Alba</option><option value="classic">Classic</option></select>
             </div>
           </div>
-        </div>
-        <div id="pane-shapes" class="settings-pane" role="tabpanel" aria-labelledby="tab-shapes" hidden>
+        </div></div></div></div><div class="settings-sub" id="sub-shapes" data-fold="shapes"><button type="button" class="settings-fold-btn" id="tab-shapes" aria-expanded="false" aria-controls="pane-shapes"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Shapes</span><span class="settings-fold-sum" id="sum-shapes"></span></span></button><div class="settings-fold-body" id="sub-shapes-body"><div class="settings-fold-clip"><div id="pane-shapes" class="settings-pane" role="region" aria-labelledby="tab-shapes" hidden>
           <p class="settings-lead">Shapes game: drag each bright shape onto its outline. Starts with square, triangle, rectangle, circle and oval; harder boards add star, heart, diamond, semicircle, crescent, arrow, cross, pentagon, hexagon and octagon.</p>
           <p class="device-only-note">This device only — not synced.</p>
           <div class="diff-custom" id="shapes-options">
@@ -2990,35 +3004,8 @@
               <select id="voice-style-shapes" class="voice-style-select" data-part="shapes" aria-label="Shapes voice"><option value="alba">Alba</option><option value="classic">Classic</option></select>
             </div>
           </div>
-        </div>
-        <div id="pane-numbers" class="settings-pane" role="tabpanel" aria-labelledby="tab-numbers" hidden>
-          <p class="settings-lead">Numbers game: a number's shadow appears and the number is said. Drag the 0-9 tiles into the shadow (two tiles for 10 to 20: tens first, then ones). That many little cars sit below and drive off when it's right, with cheers. A wrong tile plays a funny fart and the number is said again.</p>
-          <p class="device-only-note">This device only — not synced.</p>
-          <div class="diff-custom" id="numbers-options">
-            <h3>Numbers game</h3>
-            <div class="diff-row">
-              <label for="nm-set-level">Difficulty (Easy: 1 to 20 in order, the number shown in the corner, the shadow fades after 2 seconds (the empty boxes stay) and the next box glows. Medium: 1 to 20 in order, no corner number. Hard: random numbers, no hints)</label>
-              <select id="nm-set-level" aria-label="Numbers difficulty">
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-              </select>
-            </div>
-            <div class="diff-row">
-              <label for="nm-set-upto">Numbers go up to</label>
-              <select id="nm-set-upto" aria-label="Highest number">
-                <option value="5">5</option>
-                <option value="10">10</option>
-                <option value="20">20</option>
-              </select>
-            </div>
-            <div class="diff-row">
-              <label for="voice-style-numbers">Numbers voice</label>
-              <select id="voice-style-numbers" class="voice-style-select" data-part="numbers" aria-label="Numbers voice"><option value="alba">Alba</option><option value="classic">Classic</option></select>
-            </div>
-          </div>
-        </div>
-        <div id="pane-letters" class="settings-pane" role="tabpanel" aria-labelledby="tab-letters" hidden>
+        </div></div></div></div></div></div></section>
+<section class="settings-fold" id="fold-learn" data-fold="learn"><button type="button" class="settings-fold-btn" id="fold-learn-btn" aria-expanded="false" aria-controls="fold-learn-body"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Letters &amp; numbers</span><span class="settings-fold-sum" id="sum-learn"></span></span></button><div class="settings-fold-body" id="fold-learn-body"><div class="settings-fold-clip"><div class="settings-sub" id="sub-letters" data-fold="letters"><button type="button" class="settings-fold-btn" id="tab-letters" aria-expanded="false" aria-controls="pane-letters"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Letters</span><span class="settings-fold-sum" id="sum-letters"></span></span></button><div class="settings-fold-body" id="sub-letters-body"><div class="settings-fold-clip"><div id="pane-letters" class="settings-pane" role="region" aria-labelledby="tab-letters" hidden>
           <p class="settings-lead">Letters game: a letter's shadow appears and the letter is said. Drag the matching letter tile into the shadow. A few big tiles at a time (4 on Easy, 6 on Medium, 8 on Hard). A right answer gets cheers; a wrong tile plays a funny fart and the letter is said again.</p>
           <p class="device-only-note">This device only — not synced.</p>
           <div class="diff-custom" id="letters-options">
@@ -3044,8 +3031,78 @@
               <select id="voice-style-letters" class="voice-style-select" data-part="letters" aria-label="Letters voice"><option value="alba">Alba and Cori (British)</option><option value="classic">Classic (Australian)</option></select>
             </div>
           </div>
+        </div></div></div></div><div class="settings-sub" id="sub-numbers" data-fold="numbers"><button type="button" class="settings-fold-btn" id="tab-numbers" aria-expanded="false" aria-controls="pane-numbers"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Numbers</span><span class="settings-fold-sum" id="sum-numbers"></span></span></button><div class="settings-fold-body" id="sub-numbers-body"><div class="settings-fold-clip"><div id="pane-numbers" class="settings-pane" role="region" aria-labelledby="tab-numbers" hidden>
+          <p class="settings-lead">Numbers game: a number's shadow appears and the number is said. Drag the 0-9 tiles into the shadow (two tiles for 10 to 20: tens first, then ones). That many little cars sit below and drive off when it's right, with cheers. A wrong tile plays a funny fart and the number is said again.</p>
+          <p class="device-only-note">This device only — not synced.</p>
+          <div class="diff-custom" id="numbers-options">
+            <h3>Numbers game</h3>
+            <div class="diff-row">
+              <label for="nm-set-level">Difficulty (Easy: 1 to 20 in order, the number shown in the corner, the shadow fades after 2 seconds (the empty boxes stay) and the next box glows. Medium: 1 to 20 in order, no corner number. Hard: random numbers, no hints)</label>
+              <select id="nm-set-level" aria-label="Numbers difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+            <div class="diff-row">
+              <label for="nm-set-upto">Numbers go up to</label>
+              <select id="nm-set-upto" aria-label="Highest number">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+              </select>
+            </div>
+            <div class="diff-row">
+              <label for="voice-style-numbers">Numbers voice</label>
+              <select id="voice-style-numbers" class="voice-style-select" data-part="numbers" aria-label="Numbers voice"><option value="alba">Alba</option><option value="classic">Classic</option></select>
+            </div>
+          </div>
+        </div></div></div></div></div></div></section>
+<section class="settings-fold" id="fold-cars" data-fold="cars"><button type="button" class="settings-fold-btn" id="tab-cars" aria-expanded="false" aria-controls="pane-cars"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Cars, voice &amp; sounds</span><span class="settings-fold-sum" id="sum-cars"></span></span></button><div class="settings-fold-body" id="fold-cars-body"><div class="settings-fold-clip"><div id="pane-cars" class="settings-pane" role="region" aria-labelledby="tab-cars" hidden>
+        <p class="settings-lead">Add your own names, pictures and sounds for each car, or add a new card. If a name is said wrong, type how it should sound under Say it like.</p>
+        <div class="diff-custom voice-styles" id="voice-styles">
+          <h3>Voices</h3>
+          <p class="device-only-note">This device only — not synced. Classic is the original voice (car-name clips and this device's voice). Alba is the natural recorded voice.</p>
+            <div class="diff-row">
+              <label for="voice-style-name-cars">Name game voice</label>
+              <select id="voice-style-name-cars" class="voice-style-select" data-part="name" aria-label="Name game voice"><option value="classic">Classic</option><option value="alba">Alba</option></select>
+            </div>
+            <div class="diff-row">
+              <label for="voice-style-match-cars">Match voice</label>
+              <select id="voice-style-match-cars" class="voice-style-select" data-part="match" aria-label="Match voice"><option value="alba">Alba</option><option value="classic">Classic</option></select>
+            </div>
+            <div class="diff-row">
+              <label for="voice-style-build-cars">Build voice</label>
+              <select id="voice-style-build-cars" class="voice-style-select" data-part="build" aria-label="Build voice"><option value="alba">Alba</option><option value="classic">Classic</option></select>
+            </div>
         </div>
-        <div id="pane-photos" class="settings-pane" role="tabpanel" aria-labelledby="tab-photos" hidden>
+        <div class="voice-picker">
+          <label for="voice-select">Device voice</label>
+          <div class="voice-row">
+            <select id="voice-select" aria-label="Device voice"></select>
+            <button type="button" class="btn-mini primary" id="voice-test-btn">Test</button>
+          </div>
+          <p class="voice-help">Used by the Classic voice, and by Alba for a name that has no recording yet. Test plays this voice. For a nicer device voice on iPhone: Settings &gt; Accessibility &gt; Spoken Content &gt; Voices &gt; English, and download an Enhanced or Premium voice.</p>
+        </div>
+        <div class="settings-cards">
+          <h3 class="friends-title">Cards</h3>
+          <div id="settings-list"></div>
+          <button type="button" class="btn btn-add" id="add-card-btn">Add a card</button>
+        </div>
+        </div></div></div></section>
+<section class="settings-fold" id="fold-start" data-fold="start"><button type="button" class="settings-fold-btn" id="tab-start" aria-expanded="false" aria-controls="pane-start"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Start picture</span><span class="settings-fold-sum" id="sum-start"></span></span></button><div class="settings-fold-body" id="fold-start-body"><div class="settings-fold-clip"><div id="pane-start" class="settings-pane" role="region" aria-labelledby="tab-start" hidden>
+          <h3>Start screen picture</h3>
+          <p class="settings-lead">The big picture on the first screen.</p>
+          <div class="start-pic-grid" id="start-pic-grid"></div>
+          <div class="settings-btns">
+            <label class="btn-mini primary" for="start-pic-file">Choose a photo…</label>
+            <input id="start-pic-file" class="sr-file" type="file" accept="image/*">
+            <button type="button" class="btn-mini" id="start-pic-reset">Reset to default</button>
+          </div>
+          <p class="start-pic-status" id="start-pic-status" hidden></p>
+          <p class="device-only-note">This picture stays on this device only. It is not uploaded or synced. The home-screen icon stays the red car, because iPhone and iPad cannot change an app icon after it is added to the Home Screen.</p>
+        </div></div></div></section>
+<section class="settings-fold" id="fold-photos" data-fold="photos" hidden><button type="button" class="settings-fold-btn" id="tab-photos" aria-expanded="false" aria-controls="pane-photos"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Family photos<span class="count-badge" id="tab-photos-badge" hidden>0</span></span><span class="settings-fold-sum" id="sum-photos"></span></span></button><div class="settings-fold-body" id="fold-photos-body"><div class="settings-fold-clip"><div id="pane-photos" class="settings-pane" role="region" aria-labelledby="tab-photos" hidden>
           <p class="settings-lead">Family photos for Match and Name games (choose Photos after tapping MATCH or NAME). They come from the home computer and are only kept on your home devices.</p>
           <p class="device-only-note">Changes here ask for the parent PIN once, then stay unlocked until you leave Settings or stop for 30 seconds.</p>
           <div id="photo-review" hidden>
@@ -3107,8 +3164,8 @@
             <div class="settings-btns" id="photo-confirm-btns"></div>
           </div>
           <p class="sync-status" id="photo-status"></p>
-        </div>
-        <div id="pane-players" class="settings-pane" role="tabpanel" aria-labelledby="tab-players" hidden>
+        </div></div></div></section>
+<section class="settings-fold" id="fold-players" data-fold="players"><button type="button" class="settings-fold-btn" id="tab-players" aria-expanded="false" aria-controls="pane-players"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Players</span><span class="settings-fold-sum" id="sum-players"></span></span></button><div class="settings-fold-body" id="fold-players-body"><div class="settings-fold-clip"><div id="pane-players" class="settings-pane" role="region" aria-labelledby="tab-players" hidden>
           <p class="settings-lead">Players on this device. Each player keeps their own Match and Names settings. Cards are shared.</p>
           <p class="device-only-note">This device only — not synced.</p>
           <div class="players-list" id="players-list"></div>
@@ -3120,8 +3177,8 @@
               <button type="button" class="btn-mini" id="player-delete-no">Cancel</button>
             </div>
           </div>
-        </div>
-        <div id="pane-family" class="settings-pane" role="tabpanel" aria-labelledby="tab-family" hidden>
+        </div></div></div></section>
+<section class="settings-fold" id="fold-family" data-fold="family"><button type="button" class="settings-fold-btn" id="tab-family" aria-expanded="false" aria-controls="pane-family"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">Connection</span><span class="settings-fold-sum" id="sum-family"></span></span></button><div class="settings-fold-body" id="fold-family-body"><div class="settings-fold-clip"><div id="pane-family" class="settings-pane" role="region" aria-labelledby="tab-family" hidden>
         <div class="sync-box" id="sync-box">
           <h3>Card sync</h3>
           <p class="device-only-note">Family photos come only from the home computer on the home Wi-Fi and are never uploaded.</p>
@@ -3166,8 +3223,9 @@
           </div>
           <p class="sync-status" id="sync-status"></p>
           <p class="sync-notice" id="sync-notice" hidden></p>
-          <p class="app-version" id="app-version-label"></p>
-        </div>
+                  </div>
+        </div></div></div></section>
+<section class="settings-fold" id="fold-about" data-fold="about"><button type="button" class="settings-fold-btn" id="fold-about-btn" aria-expanded="false" aria-controls="pane-about"><span class="settings-fold-chevron" aria-hidden="true"></span><span class="settings-fold-text"><span class="settings-fold-title">About</span><span class="settings-fold-sum" id="sum-about"></span></span></button><div class="settings-fold-body" id="fold-about-body"><div class="settings-fold-clip"><div id="pane-about" class="settings-pane" role="region" aria-labelledby="fold-about-btn" hidden><p class="settings-lead">This copy of Car Games. Reset all, below, clears custom names, pictures, sounds and added cards on this device.</p><p class="app-version" id="app-version-label"></p></div></div></div></section>
         </div>
         <div class="settings-actions">
           <button type="button" class="btn btn-reset" id="reset-all-btn">Reset all</button>
@@ -3334,8 +3392,8 @@
     var BLOB_FETCH_MS = 20000;
     var bootStartedAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     var keyChangeOpen = false;
-    // v63: home-screen icons and the start-screen car. Letter clips stay on the v62 set.
-    var APP_VERSION = "63";
+    // v64: collapsible Parent Settings, and home-screen updates that reload on the start screen. Letter clips stay on the v62 set.
+    var APP_VERSION = "64";
     var MATCH_PAIR_CAP = 6;
     var NAME_ROUNDS = 6;
     var THUMB_MAX = 256;
@@ -5178,43 +5236,239 @@
       updateDifficultyUi();
     }
 
-    function showSettingsTab(name) {
-      var tabs = [
-        { tab: "tab-cars", pane: "pane-cars" },
-        { tab: "tab-start", pane: "pane-start" },
-        { tab: "tab-difficulty", pane: "pane-difficulty" },
-        { tab: "tab-names", pane: "pane-names" },
-        { tab: "tab-build", pane: "pane-build" },
-        { tab: "tab-shadow", pane: "pane-shadow" },
-        { tab: "tab-shapes", pane: "pane-shapes" },
-        { tab: "tab-numbers", pane: "pane-numbers" },
-        { tab: "tab-letters", pane: "pane-letters" },
-        { tab: "tab-photos", pane: "pane-photos" },
-        { tab: "tab-players", pane: "pane-players" },
-        { tab: "tab-family", pane: "pane-family" }
-      ];
-      tabs.forEach(function (t) {
-        var is = t.tab === "tab-" + name;
-        var tb = document.getElementById(t.tab);
-        var pn = document.getElementById(t.pane);
-        if (tb) tb.setAttribute("aria-selected", is ? "true" : "false");
-        if (pn) pn.hidden = !is;
-      });
-      if (name === "photos") { renderPhotoPeople(); renderPhotoManage(); loadReview(); }
-      if (name === "build") { hideGarageConfirm(); updateBuildSettingsUi(); }
-      if (name === "shadow") updateShadowSettingsUi();
-      if (name === "shapes") updateShapeSettingsUi();
-      if (name === "numbers") updateNumberSettingsUi();
-      if (name === "letters") updateLetterSettingsUi();
-      if (name === "names") renderNameLookGroups();
-      if (name === "start") renderStartPicTiles();
+    // v64: which settings groups are open on this device. Not a game setting.
+    var FOLDS_KEY = "theo-car-match-settings-folds";
+
+    function foldHost(name) {
+      return document.querySelector('#settings-folds [data-fold="' + name + '"]');
     }
 
-    function bindSettingsTabs() {
-      ["cars", "start", "difficulty", "names", "build", "shadow", "shapes", "numbers", "letters", "photos", "players", "family"].forEach(function (name) {
-        var tb = document.getElementById("tab-" + name);
-        if (tb) tb.addEventListener("click", function () { showSettingsTab(name); });
-      });
+    function directPane(host) {
+      if (!host || !host.querySelector) return null;
+      var clip = host.querySelector(":scope > .settings-fold-body > .settings-fold-clip");
+      if (!clip) return null;
+      var child = clip.firstElementChild;
+      if (child && child.classList && child.classList.contains("settings-pane")) return child;
+      return null;
+    }
+
+    function onPaneOpened(name) {
+      try {
+        if (name === "photos") { renderPhotoPeople(); renderPhotoManage(); loadReview(); }
+        else if (name === "build") { hideGarageConfirm(); updateBuildSettingsUi(); }
+        else if (name === "shadow") updateShadowSettingsUi();
+        else if (name === "shapes") updateShapeSettingsUi();
+        else if (name === "numbers") updateNumberSettingsUi();
+        else if (name === "letters") updateLetterSettingsUi();
+        else if (name === "names") renderNameLookGroups();
+        else if (name === "start") renderStartPicTiles();
+      } catch (err) {}
+    }
+
+    function setFoldOpen(host, open, instant) {
+      if (!host || host.hidden) return;
+      var reduce = !!instant || prefersReducedMotion();
+      if (open) {
+        var parent = host.parentElement && host.parentElement.closest ? host.parentElement.closest(".settings-fold, .settings-sub") : null;
+        if (parent && parent !== host && !parent.classList.contains("is-open")) setFoldOpen(parent, true, reduce);
+      }
+      host.classList.toggle("is-open", !!open);
+      var btn = host.querySelector(":scope > .settings-fold-btn");
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+      var pane = directPane(host);
+      if (!pane) return;
+      if (open) {
+        pane.hidden = false;
+        onPaneOpened(host.getAttribute("data-fold"));
+        return;
+      }
+      if (reduce) { pane.hidden = true; return; }
+      var body = host.querySelector(":scope > .settings-fold-body");
+      var token = String(Date.now()) + Math.random();
+      host.setAttribute("data-fold-close", token);
+      var finish = function () {
+        if (host.getAttribute("data-fold-close") !== token) return;
+        if (!host.classList.contains("is-open")) pane.hidden = true;
+        host.removeAttribute("data-fold-close");
+      };
+      if (body) {
+        body.addEventListener("transitionend", function onEnd(ev) {
+          if (ev.propertyName !== "grid-template-rows") return;
+          body.removeEventListener("transitionend", onEnd);
+          finish();
+        });
+      }
+      setTimeout(finish, 280);
+    }
+
+    function readFoldState() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(FOLDS_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) { return {}; }
+    }
+
+    function writeFoldState() {
+      var state = {};
+      var nodes = document.querySelectorAll("#settings-folds [data-fold]");
+      for (var i = 0; i < nodes.length; i++) {
+        var name = nodes[i].getAttribute("data-fold");
+        if (name && nodes[i].classList.contains("is-open")) state[name] = 1;
+      }
+      try { localStorage.setItem(FOLDS_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function restoreSettingsFolds() {
+      var saved = readFoldState();
+      var names = Object.keys(saved);
+      for (var i = 0; i < names.length; i++) {
+        if (!saved[names[i]]) continue;
+        var host = foldHost(names[i]);
+        if (!host || host.hidden) continue;
+        setFoldOpen(host, true, true);
+      }
+    }
+
+    function bindSettingsFolds() {
+      var buttons = document.querySelectorAll("#settings-folds .settings-fold-btn");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener("click", function (ev) {
+          var host = ev.currentTarget && ev.currentTarget.parentElement;
+          if (!host) return;
+          setFoldOpen(host, !host.classList.contains("is-open"), false);
+          writeFoldState();
+          refreshSettingsSummaries();
+        });
+      }
+      var screen = document.getElementById("settings-screen");
+      if (screen) {
+        screen.addEventListener("change", function () { refreshSettingsSummaries(); });
+        screen.addEventListener("click", function () { refreshSettingsSummaries(); });
+      }
+    }
+
+    function foldCap(s) {
+      s = String(s || "");
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+    }
+    function setSum(id, text) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+    function matchSummary() {
+      var d = difficulty || {};
+      var labels = { age2: "Age 2", age3: "Age 3", age45: "Age 4–5", age6: "Age 6+", custom: "Custom" };
+      var preset = labels[d.preset] || "Custom";
+      var a = d.startPairs || 2;
+      var b = d.maxPairs || a;
+      return preset + " · " + (d.grow === false ? (a + " pairs") : (a + "–" + b + " pairs"));
+    }
+    function namesSummary() {
+      var n = nameSettings || {};
+      var cards = n.choices === "auto" ? "Auto cards" : ((n.choices || "5") + " cards");
+      var sayMap = { full: "full name", first: "first name", last: "last name", nick: "nickname", mix: "mixed names" };
+      return cards + " · " + (sayMap[n.say] || "full name");
+    }
+    function buildSummary() {
+      var p = null;
+      try { p = activeProfile(); } catch (e) {}
+      var steps = p && p.buildSteps === "simple" ? "Simple steps" : "Full steps";
+      var style = p && p.buildStyle === "drag" ? "extra style" : "simple style";
+      return steps + " · " + style;
+    }
+    function shadowSummary() {
+      if (typeof shadowSettings === "undefined" || !shadowSettings) return "";
+      return foldCap(shadowSettings.level) + " · " + shadowSettings.start + " to start";
+    }
+    function shapesSummary() {
+      if (typeof shapeSettings === "undefined" || !shapeSettings) return "";
+      return foldCap(shapeSettings.level) + " · up to " + shapeSettings.max;
+    }
+    function lettersSummary() {
+      if (typeof letterSettings === "undefined" || !letterSettings) return "";
+      var cs = { upper: "capitals", both: "Aa together", lower: "small letters" };
+      return foldCap(letterSettings.level) + " · " + (cs[letterSettings.case] || "capitals");
+    }
+    function numbersSummary() {
+      if (typeof numberSettings === "undefined" || !numberSettings) return "";
+      return foldCap(numberSettings.level) + " · up to " + numberSettings.upto;
+    }
+    function gamesSummary() {
+      var p = null;
+      try { p = activeProfile(); } catch (e) {}
+      var parts = ["Match " + matchSummary().split(" · ")[0]];
+      parts.push("Names " + ((nameSettings && nameSettings.choices === "auto") ? "auto" : ((nameSettings && nameSettings.choices) || "5")));
+      parts.push("Build " + ((p && p.buildSteps === "simple") ? "simple" : "full"));
+      if (typeof shadowSettings !== "undefined" && shadowSettings) parts.push("Shadow " + foldCap(shadowSettings.level));
+      if (typeof shapeSettings !== "undefined" && shapeSettings) parts.push("Shapes " + foldCap(shapeSettings.level));
+      return parts.join(" · ");
+    }
+    function learnSummary() {
+      var caseWord = { upper: "capitals", both: "Aa", lower: "small" };
+      var l = (typeof letterSettings !== "undefined" && letterSettings) ? (foldCap(letterSettings.level) + ", " + (caseWord[letterSettings.case] || "capitals")) : "Easy, capitals";
+      var n = (typeof numberSettings !== "undefined" && numberSettings) ? (foldCap(numberSettings.level) + ", to " + numberSettings.upto) : "Easy, to 20";
+      return "Letters " + l + " · Numbers " + n;
+    }
+    function voiceWord(part) {
+      try { return voiceStyle(part) === "classic" ? "Classic" : "Alba"; } catch (e) { return "Alba"; }
+    }
+    function carsSummary() {
+      var n = 0;
+      try { n = allCars().length; } catch (e) {}
+      return "Name " + voiceWord("name") + " · Match " + voiceWord("match") + " · " + n + (n === 1 ? " card" : " cards");
+    }
+    function startSummary() {
+      if (typeof startPic === "undefined" || !startPic || !startPic.kind || startPic.kind === "default") return "Red car";
+      if (startPic.kind === "photo") return "Your photo";
+      if (startPic.kind === "car") {
+        var c = null;
+        try { c = carById(startPic.id); } catch (e) {}
+        return (c && c.name) ? c.name : "A car";
+      }
+      return "Red car";
+    }
+    function photosSummary() {
+      var allowed = true;
+      try { allowed = photosAllowedHere(); } catch (e) {}
+      if (!allowed) return "Not on this copy";
+      var styleMap = { photos: "Photos", faces: "Faces", mix: "Faces and photos" };
+      var style = styleMap[(photoSettings && photoSettings.style) || "photos"] || "Photos";
+      var people = (typeof familyPeople !== "undefined" && familyPeople && familyPeople.length) || 0;
+      if (!people) return style + " · none yet";
+      return style + " · " + people + (people === 1 ? " person" : " people");
+    }
+    function playersSummary() {
+      var list = (typeof profilesState !== "undefined" && profilesState && profilesState.profiles) || [];
+      var p = null;
+      try { p = activeProfile(); } catch (e) {}
+      if (!list.length) return "This device";
+      if (list.length === 1) return (p && p.name) || list[0].name || "1 player";
+      return list.length + " players · " + ((p && p.name) || "");
+    }
+    function connectionSummary() {
+      var on = false;
+      try { on = syncConfigured(); } catch (e) {}
+      if (!on) return "Not connected";
+      if (typeof lastSyncOk !== "undefined" && lastSyncOk) return "Connected";
+      if (typeof lastSyncError !== "undefined" && lastSyncError) return "Saved · last try failed";
+      return "Family key saved";
+    }
+    function refreshSettingsSummaries() {
+      setSum("sum-difficulty", matchSummary());
+      setSum("sum-names", namesSummary());
+      setSum("sum-build", buildSummary());
+      setSum("sum-shadow", shadowSummary());
+      setSum("sum-shapes", shapesSummary());
+      setSum("sum-letters", lettersSummary());
+      setSum("sum-numbers", numbersSummary());
+      setSum("sum-games", gamesSummary());
+      setSum("sum-learn", learnSummary());
+      setSum("sum-cars", carsSummary());
+      setSum("sum-start", startSummary());
+      setSum("sum-photos", photosSummary());
+      setSum("sum-players", playersSummary());
+      setSum("sum-family", connectionSummary());
+      setSum("sum-about", "Version " + APP_VERSION);
     }
 
     function clearPeekAndHint() {
@@ -6108,6 +6362,7 @@
         var first = document.querySelector("#player-picker-grid .player-tile");
         if (first) first.focus();
       } else if (play) play.focus();
+      maybeApplyWaitingUpdate();
     }
 
     function normalizeNameSettings(raw) {
@@ -8277,6 +8532,7 @@
       list.innerHTML = "";
       allCars().forEach(function (car) { renderCarSettings(car, list); });
       updateRecButtons();
+      refreshSettingsSummaries();
     }
 
 
@@ -8301,6 +8557,7 @@
         heading.focus({ preventScroll: true });
       }
       screen.scrollTop = 0;
+      refreshSettingsSummaries();
     }
 
 
@@ -8337,6 +8594,7 @@
         } else {
           focusCard(focusIndex);
         }
+        maybeApplyWaitingUpdate();
       });
     }
 
@@ -8400,7 +8658,7 @@
       speak("Hello " + ((vp && vp.name) || "Theo") + "! Let's match the cars!", "classic");
     });
     bindSyncUi();
-    bindSettingsTabs();
+    bindSettingsFolds();
     bindDifficultyUi();
     bindNameGameUi();
     bindPlayersUi();
@@ -12281,7 +12539,13 @@
     function updatePhotoUi() {
       var allowed = photosAllowedHere();
       var tab = document.getElementById("tab-photos");
+      var fold = document.getElementById("fold-photos");
       if (tab) tab.hidden = !allowed;
+      if (fold) {
+        var wasHidden = fold.hidden;
+        fold.hidden = !allowed;
+        if (allowed && wasHidden && readFoldState().photos) setFoldOpen(fold, true, true);
+      }
       var rv = document.getElementById("photo-review");
       if (rv) rv.hidden = !(allowed && syncConfigured());
       var st = document.getElementById("photo-style");
@@ -14636,7 +14900,9 @@
       window.addEventListener("online", function () { if (syncConfigured()) probeSyncBases().then(function () { return pullFromServer(); }); else updateSyncUi(); });
       window.addEventListener("offline", function () { updateSyncUi(); });
       document.addEventListener("visibilitychange", function () {
-        if (!document.hidden && syncConfigured()) {
+        if (document.hidden) return;
+        onAppForeground();
+        if (syncConfigured()) {
           if (Date.now() - lastProbeAt > 60000) probeSyncBases().then(function () { return pullFromServer(); });
           else pullFromServer();
         }
@@ -14646,12 +14912,39 @@
       }, 30000);
     }
 
+    // v64: a new service worker may claim this page while a game is open. Reload only on the
+    // start screen (or when a parent taps Update ready). One automatic reload per noticed version,
+    // so a stale shell cannot reload forever.
+    var updateReloadPending = false;
+    var updateReloadStarted = false;
+    var lastForegroundUpdate = 0;
+    var hadServiceWorker = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+
+    function safeToReloadForUpdate() {
+      var ids = ["game-screen", "name-screen", "shadow-screen", "build-screen", "settings-screen"];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el && !el.hidden) return false;
+      }
+      var start = document.getElementById("start-screen");
+      return !!(start && !start.hidden);
+    }
+
+    function alreadyReloadedFor(ver) {
+      try { return sessionStorage.getItem("theo-update-reload") === String(ver || ""); } catch (e) { return false; }
+    }
+
+    function reloadForUpdate(ver) {
+      if (updateReloadStarted) return;
+      updateReloadStarted = true;
+      window.__theoReloading = true;
+      try { sessionStorage.setItem("theo-update-reload", String(ver || window.__theoServerVersion || "")); } catch (e) {}
+      location.reload();
+    }
+
     function showUpdateBanner() {
       var banner = document.getElementById("update-banner");
       if (!banner) return;
-      try {
-        if (sessionStorage.getItem("theo-dismissed-version") === APP_VERSION + "->" + (window.__theoServerVersion || "newer")) return;
-      } catch (e) {}
       banner.hidden = false;
       updateBannerShown = true;
     }
@@ -14662,23 +14955,66 @@
       updateBannerShown = false;
     }
 
-    function applyGameUpdate() {
-      ownOriginHasWorker("").then(function (ok) {
-        if (!ok) { hideUpdateBanner(); return; }
-        applyGameUpdateNow();
-      });
+    function activateWaitingWorker(reloadNow) {
+      if (!reloadNow) return;
+      var go = function () { reloadForUpdate(window.__theoServerVersion); };
+      if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) { go(); return; }
+      navigator.serviceWorker.getRegistration("./").then(function (reg) {
+        if (reg && reg.waiting) {
+          window.__theoReloading = true;
+          try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (e) {}
+          setTimeout(go, 800);
+          return;
+        }
+        go();
+      }).catch(go);
     }
 
-    function applyGameUpdateNow() {
-      window.__theoReloading = true;
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
-        navigator.serviceWorker.getRegistration("./").then(function (reg) {
-          if (reg && reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
-          setTimeout(function () { location.reload(); }, 350);
-        }).catch(function () { location.reload(); });
-      } else {
-        location.reload();
+    function maybeApplyWaitingUpdate() {
+      var finish = function (waiting) {
+        if (!waiting && !updateReloadPending) return;
+        if (!safeToReloadForUpdate()) {
+          updateReloadPending = true;
+          showUpdateBanner();
+          return;
+        }
+        if (alreadyReloadedFor(window.__theoServerVersion) && !waiting) {
+          showUpdateBanner();
+          return;
+        }
+        updateReloadPending = false;
+        activateWaitingWorker(true);
+      };
+      if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) {
+        finish(false);
+        return;
       }
+      navigator.serviceWorker.getRegistration("./").then(function (reg) {
+        finish(!!(reg && reg.waiting && navigator.serviceWorker.controller));
+      }).catch(function () { finish(false); });
+    }
+
+    function requestWorkerUpdate() {
+      try {
+        if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return;
+        navigator.serviceWorker.getRegistration("./").then(function (reg) {
+          if (!reg || !reg.update) return;
+          var up = reg.update();
+          if (up && up.then) up.then(function () { maybeApplyWaitingUpdate(); }, function () {});
+        }).catch(function () {});
+      } catch (e) {}
+    }
+
+    function onAppForeground() {
+      if (document.hidden) return;
+      var now = Date.now();
+      if (now - lastForegroundUpdate < 4000) {
+        maybeApplyWaitingUpdate();
+        return;
+      }
+      lastForegroundUpdate = now;
+      requestWorkerUpdate();
+      checkGameUpdate();
     }
 
     function versionNewer(remote, local) {
@@ -14686,15 +15022,6 @@
       var l = parseInt(local, 10);
       if (isFinite(r) && isFinite(l)) return r > l;
       return String(remote) !== String(local) && remote != null && remote !== "";
-    }
-
-    function requestWorkerUpdate() {
-      try {
-        if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return;
-        navigator.serviceWorker.getRegistration("./").then(function (reg) {
-          if (reg && reg.update) { var up = reg.update(); if (up && up.catch) up.catch(function () {}); }
-        }).catch(function () {});
-      } catch (e) {}
     }
 
     function ownOriginHasWorker(ver) {
@@ -14705,24 +15032,46 @@
       }).catch(function () { return false; });
     }
 
-    function checkGameUpdate() {
-      var root = syncRoot();
+    function noteSameOriginVersion(j) {
+      if (!j) return;
+      var ver = String(j.version || j.gameVersion || "");
+      if (!ver) return;
+      window.__theoServerVersion = ver;
+      if (!versionNewer(ver, APP_VERSION)) {
+        try { sessionStorage.removeItem("theo-update-reload"); } catch (e) {}
+        return;
+      }
+      updateReloadPending = true;
       requestWorkerUpdate();
-      function consider(j) {
+      maybeApplyWaitingUpdate();
+    }
+
+    function checkGameUpdate() {
+      requestWorkerUpdate();
+      // This address is the one the home-screen icon opens. version.json is not stored by the service worker.
+      lanFetch("./version.json?ts=" + Date.now(), { cache: "no-store" }, 4000).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(noteSameOriginVersion).catch(function () {});
+      var root = syncRoot();
+      function considerHome(j) {
         if (!j) return;
         var ver = String(j.version || j.gameVersion || "");
-        if (!ver) return;
-        window.__theoServerVersion = ver;
-        if (!versionNewer(ver, APP_VERSION)) return;
-        // v38: only offer the update when this app's own address can serve the new sw.js (not when away from home).
-        ownOriginHasWorker(ver).then(function (ok) { if (ok) showUpdateBanner(); });
+        if (!ver || !versionNewer(ver, APP_VERSION)) return;
+        // v38: a home-computer build is only offered when this address is already serving that sw.js.
+        ownOriginHasWorker(ver).then(function (ok) {
+          if (!ok) return;
+          window.__theoServerVersion = ver;
+          updateReloadPending = true;
+          requestWorkerUpdate();
+          maybeApplyWaitingUpdate();
+        });
       }
       lanFetch(joinSyncUrl(root, "/version.json"), { cache: "no-store" }).then(function (r) {
         return r.ok ? r.json() : null;
-      }).then(consider).catch(function () {
+      }).then(considerHome).catch(function () {
         return lanFetch(joinSyncUrl(root, "/api/version"), { cache: "no-store", headers: { Accept: "application/json" } }).then(function (r) {
           return r.ok ? r.json() : null;
-        }).then(consider).catch(function () {});
+        }).then(considerHome).catch(function () {});
       });
     }
 
@@ -14730,20 +15079,26 @@
       try {
         if (window.isSecureContext && navigator.serviceWorker) {
           navigator.serviceWorker.addEventListener("controllerchange", function () {
-            if (window.__theoReloading) location.reload();
-          });
-          navigator.serviceWorker.register("./sw.js").then(function (reg) {
-            requestWorkerUpdate();
-            if (reg.waiting && navigator.serviceWorker.controller) {
-              checkGameUpdate();
+            var first = !hadServiceWorker;
+            hadServiceWorker = true;
+            // The first claim on a new install is not an update. A later claim is.
+            if (first && !window.__theoReloading) return;
+            if (safeToReloadForUpdate()) {
+              updateReloadPending = false;
+              reloadForUpdate(window.__theoServerVersion);
+            } else {
+              updateReloadPending = true;
+              showUpdateBanner();
             }
+          });
+          navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (reg) {
+            requestWorkerUpdate();
+            if (reg.waiting && navigator.serviceWorker.controller) maybeApplyWaitingUpdate();
             reg.addEventListener("updatefound", function () {
               var w = reg.installing;
               if (!w) return;
               w.addEventListener("statechange", function () {
-                if (w.state === "installed" && navigator.serviceWorker.controller) {
-                  checkGameUpdate();
-                }
+                if ((w.state === "installed" || w.state === "activated") && navigator.serviceWorker.controller) maybeApplyWaitingUpdate();
               });
             });
           }).catch(function () {});
@@ -14751,11 +15106,10 @@
       } catch (e) {}
       var nowBtn = document.getElementById("update-now-btn");
       var laterBtn = document.getElementById("update-later-btn");
-      if (nowBtn) nowBtn.addEventListener("click", applyGameUpdate);
-      if (laterBtn) laterBtn.addEventListener("click", function () {
-        try { sessionStorage.setItem("theo-dismissed-version", APP_VERSION + "->" + (window.__theoServerVersion || "newer")); } catch (e) {}
-        hideUpdateBanner();
-      });
+      if (nowBtn) nowBtn.addEventListener("click", function () { activateWaitingWorker(true); });
+      if (laterBtn) laterBtn.addEventListener("click", function () { hideUpdateBanner(); });
+      window.addEventListener("pageshow", function () { onAppForeground(); });
+      window.addEventListener("focus", function () { onAppForeground(); });
     }
 
     function getSyncStatus() {
@@ -14787,6 +15141,8 @@
     preloadFarts();
     paintHero();
     updateAppVersionLabel();
+    restoreSettingsFolds();
+    refreshSettingsSummaries();
     var healthP = detectSync();
     var dataP = loadAllCustom().then(function () {
       return Promise.all([
@@ -14825,6 +15181,13 @@
       carSVG: carSVG,
       placeholderSVG: placeholderSVG,
       openSettings: openSettings,
+      safeToReloadForUpdate: safeToReloadForUpdate,
+      settingsFoldState: function () {
+        var out = {};
+        var nodes = document.querySelectorAll("#settings-folds [data-fold]");
+        for (var i = 0; i < nodes.length; i++) out[nodes[i].getAttribute("data-fold")] = nodes[i].classList.contains("is-open");
+        return out;
+      },
       closeSettings: closeSettings,
       loadAllCustom: loadAllCustom,
       saveCustom: saveCustom,

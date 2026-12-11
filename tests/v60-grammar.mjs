@@ -205,7 +205,7 @@ async function main() {
     const numbers = await fresh.page.evaluate(function () { return window.TheoCarMatch.numberSettings(); });
     if (numbers.level !== "easy" || numbers.upto !== 20 || numbers.v !== 49) fail("numbers settings changed " + JSON.stringify(numbers));
     const version = await fresh.page.evaluate(function () { return window.TheoCarMatch.version; });
-    if (version !== "63") fail("app version " + version);
+    if (version !== "64") fail("app version " + version);
 
     const opts = await fresh.page.evaluate(function () {
       return Array.prototype.map.call(document.querySelectorAll("#lt-set-case option"), function (o) { return o.value; });
@@ -377,17 +377,18 @@ async function main() {
     const ver = await fresh.page.evaluate(function () {
       return fetch("./version.json", { cache: "no-store" }).then(function (r) { return r.json(); });
     });
-    if (ver.version !== "63" || ver.cache !== "theo-car-match-v63" || ver.name !== "Car Games") fail("version.json " + JSON.stringify(ver));
+    if (ver.version !== "64" || ver.cache !== "theo-car-match-v64" || ver.name !== "Car Games") fail("version.json " + JSON.stringify(ver));
     const sw = await fresh.page.evaluate(function () {
       return fetch("./sw.js", { cache: "no-store" }).then(function (r) { return r.text(); });
     });
-    if (sw.indexOf('var CACHE = "theo-car-match-v63"') < 0) fail("sw.js cache is not theo-car-match-v63");
-    if (sw.indexOf("theo-car-match-v62") >= 0) fail("sw.js still names the v62 cache");
+    if (sw.indexOf('var CACHE = "theo-car-match-v64"') < 0) fail("sw.js cache is not theo-car-match-v64");
+    if (sw.indexOf("theo-car-match-v63") >= 0) fail("sw.js still names the v63 cache");
 
     const shotDir = process.env.SHOT_DIR || "/tmp/v61-test-shots";
     try { fs.mkdirSync(shotDir, { recursive: true }); } catch (e) {}
     await fresh.page.setViewportSize({ width: 1280, height: 800 });
     await fresh.page.evaluate(function () { window.TheoCarMatch.letterSettings({ case: "upper", level: "easy" }); window.TheoCarMatch.goHome(); window.TheoCarMatch.openSettings(); });
+    await fresh.page.click("#fold-learn-btn");
     await fresh.page.click("#tab-letters");
     const shown = await fresh.page.evaluate(function () {
       var sel = document.getElementById("lt-set-case");
