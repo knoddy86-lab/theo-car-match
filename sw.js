@@ -1,8 +1,9 @@
 /* Theo's Car Match service worker — cache-first so the game opens offline
    even when the home computer is unreachable (mobile data). Never caches /api. */
-var CACHE = "theo-car-match-v64";
+var CACHE = "theo-car-match-v65";
 // v64: the page and manifest are network-first. A slow phone still gets the cached page quickly,
 // and the network copy is stored for the next launch. sw.js and version.json are not cached here.
+// v65: phone layout polish. Cache name bumps so home-screen copies pick up the new shell.
 var CORE = [
   "./",
   "./index.html",

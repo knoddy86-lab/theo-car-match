@@ -375,8 +375,8 @@ for f in SHELL_FILES:
     shutil.copy2(os.path.join(a.repo, f), os.path.join(a.out, f))
 
 copied_dirs = set()
-# sounds/ and vendor/ are the game folder even when a future precache list forgets one file.
-for folder in ("sounds", "vendor"):
+# sounds/, vendor/, icons/, and images/ are the game folder even when a future precache list forgets one file.
+for folder in ("sounds", "vendor", "icons", "images"):
     copy_dir(a.repo, a.out, folder, copied_dirs)
 for folder in sorted(needed_dirs(repo_html, repo_urls)):
     copy_dir(a.repo, a.out, folder, copied_dirs)
