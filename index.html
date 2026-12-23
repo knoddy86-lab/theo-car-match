@@ -153,6 +153,16 @@
       z-index: 2;
     }
     .screen[hidden] { display: none !important; }
+    /* v65: brief fade/slide when a screen is shown. Hidden still uses display:none, so touch and tests keep working. */
+    @media (prefers-reduced-motion: no-preference) {
+      .screen:not([hidden]) {
+        animation: screen-in 0.18s ease-out;
+      }
+      @keyframes screen-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: none; }
+      }
+    }
 
     /* ---- Start ---- */
     .splash {
@@ -466,6 +476,7 @@
     #name-screen {
       justify-content: stretch;
       align-items: stretch;
+      padding-bottom: max(var(--safe-b), 16vh);
     }
     .btn-home {
       appearance: none;
@@ -1124,6 +1135,10 @@
     @media (max-width: 600px) {
       body.home-on .hud .hud-title { font-size: 14px; }
       #name-say-btn { margin-top: 84px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      #name-screen .hud { min-height: 56px; padding-bottom: 4px; }
+      #name-say-btn { min-height: 56px; margin: 2px auto 4px; font-size: clamp(18px, 5.2vh, 28px); }
     }
     @media (max-width: 440px) {
       body.home-on .hud .hud-title { display: none; }
@@ -1831,14 +1846,16 @@
       margin-top: 16px;
     }
     .btn-reset {
-      font-size: 18px;
-      min-height: 52px;
-      padding: 0.35em 1em;
-      background: #EF5350;
-      box-shadow: 0 6px 0 #C62828, 0 10px 18px rgba(0,0,0,0.16);
+      font-size: 16px;
+      min-height: 48px;
+      padding: 0.3em 0.95em;
+      color: #B71C1C;
+      background: transparent;
+      box-shadow: none;
+      border: 2px solid #E57373;
     }
-    .btn-reset:active { box-shadow: 0 2px 0 #C62828, 0 6px 12px rgba(0,0,0,0.16); }
-    .btn-reset:focus { box-shadow: 0 6px 0 #C62828, 0 0 0 8px rgba(255, 213, 79, 0.45); }
+    .btn-reset:active { transform: none; background: #FFEBEE; box-shadow: none; }
+    .btn-reset:focus { box-shadow: 0 0 0 6px rgba(255, 213, 79, 0.45); }
     .btn-done {
       font-size: 18px;
       min-height: 52px;
@@ -2022,20 +2039,25 @@
     @media (orientation: landscape) and (min-height: 521px) {
       .start-actions.four.six { width: min(1180px, 96vw); flex: 0 0 auto; }
     }
-    /* ---- v53: seven game cards (adds LETTERS): portrait 3 + 3 + 1 centred, landscape one row of 7 ---- */
+    /* ---- v53: seven game cards (adds LETTERS). v65: portrait 4 + 3, landscape one row of 7 ---- */
     .gc-letters { background: linear-gradient(180deg, #F48FB1, #D81B60); box-shadow: 0 8px 0 #AD1457, 0 14px 26px rgba(0,0,0,0.2); }
     .gc-letters:active { box-shadow: 0 2px 0 #AD1457, 0 6px 12px rgba(0,0,0,0.2); }
     .gc-letters .gc-letters-art { position: absolute; inset: 6% 4%; width: 92%; height: 88%; }
     .start-actions.four.six.seven { grid-template-columns: repeat(7, minmax(0, 1fr)); width: min(1400px, 100%); }
     .start-actions.four.six.seven .gc-label { font-size: clamp(13px, 2.6vmin, 32px); }
     @media (orientation: portrait) {
-      .start-actions.four.six.seven { grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 760px); }
-      .start-actions.four.six.seven .game-card { grid-column: span 2; }
-      .start-actions.four.six.seven .game-card:nth-child(7) { grid-column: 3 / span 2; }
-      .start-actions.four.six.seven .gc-label { font-size: clamp(16px, 4.6vw, 40px); }
+      .start-actions.four.six.seven { grid-template-columns: repeat(12, minmax(0, 1fr)); width: min(100%, 760px); gap: clamp(8px, 2vw, 18px); }
+      .start-actions.four.six.seven .game-card { grid-column: span 3; min-height: 72px; }
+      .start-actions.four.six.seven .game-card:nth-child(5) { grid-column: 2 / span 3; }
+      .start-actions.four.six.seven .game-card:nth-child(6) { grid-column: 5 / span 3; }
+      .start-actions.four.six.seven .game-card:nth-child(7) { grid-column: 8 / span 3; }
+      .start-actions.four.six.seven .gc-label { font-size: clamp(13px, 3.4vw, 28px); letter-spacing: 0.02em; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
-      .start-actions.four.six.seven .gc-label { font-size: clamp(14px, 4.4vw, 22px); }
+      .start-actions.four.six.seven { gap: 8px 7px; }
+      .start-actions.four.six.seven .game-card { padding: 6px 4px 7px; border-radius: 18px; gap: 3px; }
+      .start-actions.four.six.seven .gc-art { aspect-ratio: 4 / 3.1; border-radius: 14px; }
+      .start-actions.four.six.seven .gc-label { font-size: clamp(11px, 3.1vw, 14px); letter-spacing: 0; }
     }
     @media (max-height: 520px) and (orientation: landscape) {
       .start-actions.four.six.seven { width: auto; grid-template-columns: repeat(7, auto); gap: 8px; }
@@ -2097,11 +2119,20 @@
       #start-screen .hero-cars { height: clamp(48px, 10vh, 92px); }
     }
     @media (max-height: 520px) and (orientation: landscape) {
+      /* v65: keep the title below the gear and player chip, and the cards above the road. */
+      #start-screen {
+        padding-top: calc(var(--safe-t) + 74px);
+        padding-bottom: max(var(--safe-b), 16vh);
+        justify-content: flex-start;
+      }
       #start-screen .splash { gap: 4px; }
       #start-screen .splash-head { flex-direction: row; gap: 8px; }
-      #start-screen .start-hero { height: 18vh; max-width: 22vw; }
+      #start-screen .start-hero { height: 14vh; max-width: 16vw; }
+      #start-screen .hero-cars { height: clamp(28px, 8vh, 42px); }
       #start-screen .banner { padding: 4px 12px 5px; }
-      #start-screen h1 { font-size: clamp(22px, 5vh, 32px); }
+      #start-screen h1 { font-size: clamp(20px, 4.6vh, 28px); }
+      #start-screen .tag { margin-top: 1px; font-size: 14px; }
+      #start-screen .for-theo { font-size: 11px; }
     }
     /* ---- v53: Letters game (same screen as Numbers: one letter shadow, a few big tiles, no cars) ---- */
     .shadow-screen.is-letters .nm-stage { justify-content: center; }
@@ -2201,9 +2232,9 @@
     .build-screen .bstep[hidden] { display: none !important; }
     .b-pips { position: absolute; top: calc(var(--safe-t) + 14px); right: calc(var(--safe-r) + 4px); z-index: 8; background: rgba(255,255,255,0.94); border-radius: 999px; padding: 10px 12px; display: flex; gap: 8px; align-items: center; box-shadow: 0 3px 0 rgba(0,0,0,0.1), 0 6px 14px rgba(0,0,0,0.12); }
     .b-pips[hidden] { display: none !important; }
-    .b-pips .pip { width: 14px; height: 14px; border-radius: 50%; background: #C5CAE9; }
-    .b-pips .pip.done { background: #34C759; }
-    .b-pips .pip.on { background: #FFB300; box-shadow: 0 0 0 3px rgba(255,179,0,0.35); }
+    .b-pips .pip { width: 14px; height: 14px; border-radius: 50%; background: #3949AB; box-shadow: inset 0 0 0 2px #1A237E; }
+    .b-pips .pip.done { background: #1B8A3A; box-shadow: inset 0 0 0 2px #0D5C24; }
+    .b-pips .pip.on { background: #EF6C00; box-shadow: 0 0 0 3px #E65100, inset 0 0 0 2px #BF360C; }
     .b-title { background: rgba(255,255,255,0.92); border: 5px solid #FFF; border-radius: 22px; padding: 6px 22px 8px; box-shadow: 0 6px 0 rgba(25,40,90,0.10), 0 12px 24px rgba(0,0,0,0.10); font-size: clamp(24px, 4.2vmin, 40px); font-weight: 800; color: #1A237E; line-height: 1.1; text-align: center; flex: 0 0 auto; }
     .b-tabs { display: flex; gap: 12px; flex: 0 0 auto; }
     .b-tab { appearance: none; border: 0; border-radius: 999px; min-height: 58px; padding: 6px 22px; font-weight: 800; font-size: clamp(18px, 3.4vmin, 30px); color: #1A237E; background: rgba(255,255,255,0.85); box-shadow: 0 5px 0 rgba(26,35,126,0.25); }
@@ -3393,7 +3424,8 @@
     var bootStartedAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     var keyChangeOpen = false;
     // v64: collapsible Parent Settings, and home-screen updates that reload on the start screen. Letter clips stay on the v62 set.
-    var APP_VERSION = "64";
+    // v65: phone layout polish, balanced grids, screen transitions, clearer progress dots.
+    var APP_VERSION = "65";
     var MATCH_PAIR_CAP = 6;
     var NAME_ROUNDS = 6;
     var THUMB_MAX = 256;
@@ -7323,7 +7355,11 @@
       if (nameState.stripBox) {
         if (nameState.stripBox.side === "bottom") h -= nameState.stripBox.size; else w -= nameState.stripBox.size;
       }
+      var portrait = window.innerHeight >= window.innerWidth;
       var maxCols = n <= 3 ? n : (n <= 4 ? 2 : 3);
+      // v65: five cards stay 2 + 2 + 1 in portrait; landscape can use one row of 5 so the bottom row stays off the road.
+      if (n === 5 && portrait) maxCols = 2;
+      if (n === 5 && !portrait) maxCols = 5;
       var best = null;
       var cols, rows, gap, card;
       for (cols = 1; cols <= Math.min(maxCols, n); cols++) {
@@ -7337,17 +7373,25 @@
         if (!best || score > best.score) best = { cols: cols, rows: rows, gap: gap, card: card, score: score };
       }
       if (!best) {
-        cols = Math.min(2, n);
+        cols = Math.min(portrait && n === 5 ? 2 : (n === 5 && !portrait ? 5 : 2), n);
         rows = Math.ceil(n / cols);
         gap = 8;
-        card = Math.max(72, Math.floor(Math.min((w - gap * (cols + 1)) / cols, (h - gap * (rows + 1)) / rows)));
+        card = Math.max(64, Math.floor(Math.min((w - gap * (cols + 1)) / cols, (h - gap * (rows + 1)) / rows)));
         best = { cols: cols, rows: rows, gap: gap, card: card };
       }
       gridCols = best.cols;
       grid.style.gridTemplateColumns = "repeat(" + best.cols + ", " + best.card + "px)";
       grid.style.gap = best.gap + "px";
       grid.style.setProperty("--card", best.card + "px");
-      nameCards().forEach(function (el) { el.style.setProperty("--card", best.card + "px"); });
+      nameCards().forEach(function (el, index) {
+        el.style.setProperty("--card", best.card + "px");
+        el.style.gridColumn = "";
+        el.style.justifySelf = "";
+        if (n === 5 && best.cols === 2 && index === 4) {
+          el.style.gridColumn = "1 / -1";
+          el.style.justifySelf = "center";
+        }
+      });
     }
 
     // ---- v41: no sound-alikes on one Name game board ----

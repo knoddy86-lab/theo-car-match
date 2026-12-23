@@ -27,15 +27,15 @@ function fail(msg) { failures.push(msg); }
 const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 const version = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
-if (version.version !== "64" || version.cache !== "theo-car-match-v64") fail("version.json " + JSON.stringify(version));
-if (!index.includes('APP_VERSION = "64"')) fail("APP_VERSION is not 64");
+if (version.version !== "65" || version.cache !== "theo-car-match-v65") fail("version.json " + JSON.stringify(version));
+if (!index.includes('APP_VERSION = "65"')) fail("APP_VERSION is not 65");
 if (!index.includes('updateViaCache: "none"')) fail("service worker is not registered with updateViaCache none");
 if (!index.includes("function onAppForeground")) fail("missing foreground update check");
 if (!index.includes("function safeToReloadForUpdate")) fail("missing safe reload check");
 if (!index.includes('postMessage({ type: "SKIP_WAITING" })') && !index.includes('postMessage({ type: "SKIP_WAITING" })')) fail("page does not ask the waiting worker to skipWaiting");
 if (index.indexOf("Update ready") < 0) fail("missing Update ready control");
-if (!sw.includes('var CACHE = "theo-car-match-v64"')) fail("sw cache is not v64");
-if (sw.includes("theo-car-match-v63")) fail("sw still names the v63 cache");
+if (!sw.includes('var CACHE = "theo-car-match-v65"')) fail("sw cache is not v65");
+if (sw.includes("theo-car-match-v64")) fail("sw still names the v64 cache");
 if (!sw.includes("function networkFirstShell")) fail("shell is not network-first");
 if (!sw.includes("function isManifest")) fail("manifest is not part of the shell");
 if (!sw.includes("clients.claim")) fail("activate does not claim clients");
@@ -117,8 +117,8 @@ async function main() {
     if (closed.sums.games.indexOf("Match") !== 0) fail("games summary " + closed.sums.games);
     if (closed.sums.learn.indexOf("Letters") !== 0) fail("learn summary " + closed.sums.learn);
     if (closed.sums.start !== "Red car") fail("start summary " + closed.sums.start);
-    if (closed.sums.about !== "Version 64") fail("about summary " + closed.sums.about);
-    if (closed.version !== "Version 64") fail("version label " + closed.version);
+    if (closed.sums.about !== "Version 65") fail("about summary " + closed.sums.about);
+    if (closed.version !== "Version 65") fail("version label " + closed.version);
     Object.keys(closed.folds).forEach(function (name) {
       if (closed.folds[name]) fail("fold " + name + " started open");
     });
